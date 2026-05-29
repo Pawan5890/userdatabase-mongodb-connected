@@ -29,20 +29,36 @@ function isUsableUri(uri) {
   return !placeholders.some((p) => uri.includes(p));
 }
 
-export async function connectDatabase() {
+function getUri() {
   let uri = process.env.MONGO_URI;
-
   if (!isUsableUri(uri)) {
     uri = buildAtlasUri();
   }
-
   if (!uri) {
-    throw new Error(
-      'Set MONGODB_PASSWORD in .env (your Atlas database user password), then run: npm run dev'
-    );
+    throw new Error('Set MONGODB_PASSWORD or MONGO_URI in environment variables.');
+  }
+  return uri;
+}
+
+// Reuse connection across serverless invocations (required on Vercel)
+let cached = global.mongoose;
+if (!cached) {
+  cached = global.mongoose = { conn: null, promise: null };
+}
+
+export async function connectDatabase() {
+  if (cached.conn) {
+    return cached.conn;
   }
 
-  await mongoose.connect(uri);
-  console.log('✅ MongoDB connected');
-  return uri;
+  if (!cached.promise) {
+    const uri = getUri();
+    cached.promise = mongoose.connect(uri).then((m) => {
+      console.log('✅ MongoDB connected');
+      return m;
+    });
+  }
+
+  cached.conn = await cached.promise;
+  return cached.conn;
 }

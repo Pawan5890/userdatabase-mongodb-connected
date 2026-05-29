@@ -11,19 +11,27 @@ const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDatabase();
+    next();
+  } catch (err) {
+    console.error('Database connection error:', err.message);
+    res.status(500).json({ message: 'Database connection failed' });
+  }
+});
+
 app.use(express.static(path.join(__dirname, 'views')));
 app.use('/users', userRoutes);
 
-const PORT = process.env.PORT || 5500;
-
-connectDatabase()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`🚀 Server running at http://localhost:${PORT}`);
-      console.log(`   Open http://localhost:${PORT}/index.html`);
-    });
-  })
-  .catch((err) => {
-    console.error('❌ MongoDB connection error:', err.message);
-    process.exit(1);
+// Local development only (Vercel uses api/index.js)
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5500;
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running at http://localhost:${PORT}`);
+    console.log(`   Open http://localhost:${PORT}/index.html`);
   });
+}
+
+export default app;
