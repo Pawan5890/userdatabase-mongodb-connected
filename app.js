@@ -17,21 +17,24 @@ app.use(async (req, res, next) => {
     await connectDatabase();
     next();
   } catch (err) {
-    console.error('Database connection error:', err.message);
-    res.status(500).json({ message: 'Database connection failed' });
+    res.status(500).json({ message: err.message });
   }
 });
 
 app.use(express.static(path.join(__dirname, 'views')));
+app.get('/', (req, res) => res.redirect('/index.html'));
 app.use('/users', userRoutes);
 
-// Local development only (Vercel uses api/index.js)
 if (!process.env.VERCEL) {
-  const PORT = process.env.PORT || 5500;
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running at http://localhost:${PORT}`);
-    console.log(`   Open http://localhost:${PORT}/index.html`);
-  });
+  connectDatabase()
+    .then(() => {
+      const PORT = process.env.PORT || 5500;
+      app.listen(PORT, () => {
+        console.log(`🚀 Server running at http://localhost:${PORT}`);
+        console.log(`   Open http://localhost:${PORT}/index.html`);
+      });
+    })
+    .catch(() => process.exit(1));
 }
 
 export default app;
