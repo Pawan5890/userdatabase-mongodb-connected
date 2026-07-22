@@ -1,20 +1,17 @@
 {
   "name": "project2",
   "version": "1.0.0",
-  "description": "UserBase — Express + MongoDB user CRUD app",
   "main": "app.js",
   "type": "module",
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "mongoose": "^9.6.3"
+    "mongoose": "^9.6.3",
+    "mongos": "^0.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
